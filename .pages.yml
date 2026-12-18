@@ -1,0 +1,78 @@
+# Pages CMS — painel de edição do Der Streit
+# Edite em https://app.pagescms.org (login com a conta do GitHub).
+# Este arquivo só descreve como editar o conteúdo; o build/publicação
+# continuam sendo do Cloudflare, a partir deste repositório.
+
+media:
+  input: public/imagens
+  output: /imagens
+
+content:
+  - name: expedientes
+    label: Expedientes
+    type: collection
+    path: src/content/expedientes
+    format: yaml-frontmatter
+    subfolders: false
+    # Nome do arquivo novo: número + slug do título (ex.: 7-novo-texto.md).
+    # O campo de nome fica editável na criação: ajuste para o padrão de
+    # três dígitos usado no arquivo (007-novo-texto.md) antes de salvar.
+    filename:
+      template: "{fields.numero}-{primary}.md"
+      field: create
+    view:
+      primary: titulo
+      fields: [numero, titulo, autor, data, categoria]
+      sort: [numero, titulo]
+    fields:
+      - name: numero
+        label: Número
+        type: number
+        required: true
+        description: "Número do expediente (7, 8, 9...). Aparece como «Expediente 007»."
+      - name: titulo
+        label: Título
+        type: string
+        required: true
+      - name: resumo
+        label: Resumo
+        type: text
+        required: true
+        description: "Uma ou duas frases de apresentação; aparecem na lista de expedientes e no RSS."
+      - name: autor
+        label: Autor
+        type: string
+        required: true
+      - name: fonte
+        label: Fonte
+        type: string
+        description: "Opcional. Revista, edição, ano, «tradução do russo» etc."
+      - name: data
+        label: Data
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: categoria
+        label: Categoria
+        type: select
+        required: true
+        options:
+          values:
+            - value: traducao
+              label: Tradução
+            - value: documento
+              label: Documento
+            - value: nota
+              label: Nota
+      - name: tags
+        label: Temas
+        type: string
+        list: true
+        description: "Um tema por item (ex.: Rússia, autocracia, teoria do valor)."
+      - name: body
+        label: Texto
+        type: rich-text
+        options:
+          format: markdown
+          media: true
