@@ -1,0 +1,97 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { SITE } from '../../config';
+import { dataCurta, numeroFmt, CATEGORIAS } from '../../utils';
+
+const expedientes = (await getCollection('expedientes')).sort(
+  (a, b) => b.data.numero - a.data.numero,
+);
+const total = expedientes.length;
+const contagens: Record<string, number> = {};
+for (const e of expedientes) {
+  contagens[e.data.categoria] = (contagens[e.data.categoria] ?? 0) + 1;
+}
+const filtros = [
+  { chave: 'todos', rotulo: 'Todos', n: total },
+  ...Object.entries(CATEGORIAS)
+    .filter(([chave]) => contagens[chave])
+    .map(([chave, rotulo]) => ({ chave, rotulo: rotulo + 's', n: contagens[chave] })),
+];
+---
+
+<Base titulo="Expedientes" atual="expedientes">
+  <div class="envoltorio">
+    <section class="arquivo-cabeca">
+      <p class="rotulo">{SITE.rotulo}</p>
+      <h1>Expedientes</h1>
+      <p class="descricao">
+        Traduções, documentos e notas de estudo sobre as transformações econômicas,
+        políticas e intelectuais do presente e do passado recente.
+      </p>
+      <p class="contagem">
+        {SITE.nome} · <span id="contagem-visivel">{total}</span> documento{total === 1 ? '' : 's'}
+      </p>
+
+      <div class="filtros" role="group" aria-label="Filtrar por categoria">
+        {
+          filtros.map((f, i) => (
+            <button
+              type="button"
+              data-filtro={f.chave}
+              aria-pressed={i === 0 ? 'true' : 'false'}
+            >
+              {f.rotulo} <span class="n">({f.n})</span>
+            </button>
+          ))
+        }
+      </div>
+    </section>
+
+    <section id="lista-expedientes">
+      {
+        expedientes.map((e) => (
+          <article class="expediente-item" data-categoria={e.data.categoria}>
+            <p class="meta">
+              <span class="num">Expediente {numeroFmt(e.data.numero)}</span>
+              <span>{dataCurta(e.data.data)}</span>
+              <span>{CATEGORIAS[e.data.categoria]}</span>
+            </p>
+            <h2>
+              <a href={`/expedientes/${e.id}/`}>{e.data.titulo}</a>
+            </h2>
+            <p class="resumo">{e.data.resumo}</p>
+            <p class="assinatura">
+              {e.data.autor}
+              {e.data.fonte && <span class="fonte"> · {e.data.fonte}</span>}
+            </p>
+          </article>
+        ))
+      }
+    </section>
+  </div>
+
+  <script is:inline>
+    // Filtro por categoria: mostra/esconde itens e atualiza a contagem.
+    (function () {
+      var botoes = document.querySelectorAll('[data-filtro]');
+      var itens = document.querySelectorAll('.expediente-item');
+      var contagem = document.getElementById('contagem-visivel');
+      botoes.forEach(function (botao) {
+        botao.addEventListener('click', function () {
+          var filtro = botao.getAttribute('data-filtro');
+          botoes.forEach(function (b) {
+            b.setAttribute('aria-pressed', b === botao ? 'true' : 'false');
+          });
+          var visiveis = 0;
+          itens.forEach(function (item) {
+            var mostrar = filtro === 'todos' || item.getAttribute('data-categoria') === filtro;
+            item.hidden = !mostrar;
+            if (mostrar) visiveis++;
+          });
+          if (contagem) contagem.textContent = String(visiveis);
+        });
+      });
+    })();
+  </script>
+</Base>

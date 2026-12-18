@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://shy-night-b839.enzoferreira2704.workers.dev/sitemap-index.xml

@@ -1,0 +1,69 @@
+---
+import { SITE } from '../config';
+import '../styles/global.css';
+
+interface Props {
+  titulo?: string;
+  descricao?: string;
+  atual?: string;
+}
+const { titulo, descricao = SITE.descricao, atual } = Astro.props;
+const tituloPagina = titulo ? `${titulo} | ${SITE.nome}` : `${SITE.nome} — ${SITE.tagline}`;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloPagina}</title>
+    <meta name="description" content={descricao} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.nome} href="/rss.xml" />
+    <script is:inline>
+      // Tema: salvo no navegador ou preferência do sistema (antes de pintar a página).
+      (function () {
+        var salvo = null;
+        try { salvo = localStorage.getItem('tema'); } catch (e) {}
+        var escuro = salvo
+          ? salvo === 'escuro'
+          : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.tema = escuro ? 'escuro' : 'claro';
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="topo">
+      <div class="envoltorio">
+        <a class="marca" href="/">{SITE.nome}</a>
+        <nav>
+          <a href="/expedientes/" aria-current={atual === 'expedientes' ? 'page' : undefined}>Expedientes</a>
+          <a href="/sobre/" aria-current={atual === 'sobre' ? 'page' : undefined}>Sobre</a>
+          <a href="/rss.xml">RSS</a>
+          <button class="botao-tema" id="alternar-tema" type="button" aria-label="Alternar tema claro/escuro">
+            Tema
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="rodape">
+      <div class="envoltorio">
+        <span>{SITE.nome} · {SITE.rotulo}</span>
+        <span>Textos traduzidos e reunidos para estudo</span>
+      </div>
+    </footer>
+
+    <script is:inline>
+      document.getElementById('alternar-tema').addEventListener('click', function () {
+        var atual = document.documentElement.dataset.tema === 'escuro' ? 'claro' : 'escuro';
+        document.documentElement.dataset.tema = atual;
+        try { localStorage.setItem('tema', atual); } catch (e) {}
+      });
+    </script>
+  </body>
+</html>

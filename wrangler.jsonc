@@ -1,0 +1,13 @@
+{
+  // Site estático no Cloudflare Workers (Static Assets): sem código de
+  // Worker, só os arquivos gerados pelo Astro em dist/.
+  // O nome é o do projeto já publicado, para o endereço atual
+  // (shy-night-b839.enzoferreira2704.workers.dev) não mudar quando o
+  // repositório for conectado. Se um dia renomear o projeto no painel
+  // da Cloudflare, troque o nome aqui também.
+  "name": "shy-night-b839",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./dist"
+  }
+}

@@ -1,0 +1,79 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { dataCurta, dataNumerica, numeroFmt, CATEGORIAS } from '../../utils';
+
+export async function getStaticPaths() {
+  const expedientes = (await getCollection('expedientes')).sort(
+    (a, b) => a.data.numero - b.data.numero,
+  );
+  return expedientes.map((expediente, i) => ({
+    params: { slug: expediente.id },
+    props: {
+      expediente,
+      anterior: expedientes[i - 1] ?? null,
+      proximo: expedientes[i + 1] ?? null,
+    },
+  }));
+}
+
+const { expediente, anterior, proximo } = Astro.props;
+const { Content } = await render(expediente);
+const d = expediente.data;
+---
+
+<Base titulo={d.titulo} descricao={d.resumo} atual="expedientes">
+  <article class="leitura">
+    <p class="meta">
+      <span class="num">Expediente {numeroFmt(d.numero)}</span>
+      <span>{dataCurta(d.data)}</span>
+      <span>{CATEGORIAS[d.categoria]}</span>
+    </p>
+    <h1>{d.titulo}</h1>
+    <p class="resumo">{d.resumo}</p>
+
+    <dl class="ficha">
+      <dt>Autor</dt>
+      <dd>{d.autor}</dd>
+      {d.fonte && (
+        <>
+          <dt>Fonte</dt>
+          <dd>{d.fonte}</dd>
+        </>
+      )}
+      <dt>Publicado</dt>
+      <dd>{dataNumerica(d.data)}</dd>
+      {d.tags.length > 0 && (
+        <>
+          <dt>Temas</dt>
+          <dd class="tags">{d.tags.join(' · ')}</dd>
+        </>
+      )}
+    </dl>
+
+    <div class="prosa">
+      <Content />
+    </div>
+
+    <nav class="vizinhos" aria-label="Expedientes vizinhos">
+      {
+        anterior ? (
+          <a href={`/expedientes/${anterior.id}/`}>
+            <span class="rotulo">← Expediente {numeroFmt(anterior.data.numero)}</span>
+            <span class="titulo">{anterior.data.titulo}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        proximo && (
+          <a class="dir" href={`/expedientes/${proximo.id}/`}>
+            <span class="rotulo">Expediente {numeroFmt(proximo.data.numero)} →</span>
+            <span class="titulo">{proximo.data.titulo}</span>
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</Base>

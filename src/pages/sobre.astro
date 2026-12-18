@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../config';
+---
+
+<Base titulo="Sobre" atual="sobre">
+  <div class="envoltorio sobre">
+    <p class="rotulo">{SITE.rotulo}</p>
+    <h1>Sobre</h1>
+    <p>
+      O {SITE.nome} é um arquivo pessoal de estudo. Ele reúne traduções integrais,
+      coletâneas de documentos e notas sobre história da Rússia, historiografia marxista
+      e economia política — textos que, em geral, não circulam em português, ou circulam
+      mal.
+    </p>
+    <p>
+      Cada texto entra como um <em>expediente</em> numerado, com autor, fonte e data,
+      para poder ser lido na ordem do arquivo e citado pelo número. As traduções trazem
+      só o texto da obra — título, subtítulos e corpo —, sem cabeçalhos de edição, notas
+      nem aparato editorial.
+    </p>
+    <p>
+      Os fios que atravessam o arquivo, por enquanto: a autocracia russa como princípio
+      e como forma de Estado; os soviets e a Revolução de 1917; a teoria do valor nas
+      polêmicas soviéticas dos anos 1920; e a propriedade como categoria em <em>O
+      capital</em>. Novos expedientes entram conforme o estudo avança.
+    </p>
+    <p>
+      Para acompanhar as entradas novas, assine o <a href="/rss.xml" style="color: var(--acento); text-decoration: underline; text-underline-offset: 3px;">RSS</a>.
+    </p>
+  </div>
+</Base>
